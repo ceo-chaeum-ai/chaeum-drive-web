@@ -50,5 +50,16 @@ img[alt="OpenCloud emblem"] { display: none !important; }
 #web-nav-sidebar a.chaeum-source { color: var(--oc-role-on-surface-variant, #6b7280) !important; text-decoration: none !important; font-size: 11px; }
 #web-nav-sidebar a.chaeum-source:hover { text-decoration: underline; }
 
+/* 위 막대 「PC 앱 받기」(ko-apply.js 가 넣음). 옅은 테두리 알약. 휴대폰 폭(640px 아래)에는 그리지 않는다(PC 앱이라). */
+#oc-topbar a.chaeum-dl {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px;
+  border: 1px solid var(--oc-role-outline-variant); border-radius: 999px;
+  background: var(--oc-role-surface); color: var(--oc-role-on-surface);
+  font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none !important;
+}
+#oc-topbar a.chaeum-dl:hover { background: var(--oc-role-surface-container, #eef1f5); }
+#oc-topbar a.chaeum-dl svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 639px) { #oc-topbar a.chaeum-dl { display: none; } }
+
 /* 휴대폰: 떠 있는 「+」 단추가 목록 맨 아래 ⋮ 를 가리지 않게 그 높이만큼 비워 둔다(11-23). */
 body:has([id^="mobile-app-floating-action-button"]) .files-view-wrapper { padding-bottom: 88px; }
