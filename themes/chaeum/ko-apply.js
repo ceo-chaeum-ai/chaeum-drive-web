@@ -109,6 +109,96 @@
     };
   })();
 
+  // 짧은 주소(사람 12-03 16:03 「링크를 생성하는 곳에서 기본적으로 다 저 짧은 링크로」, 서비스 주인 shortlink-main).
+  // 웹이 링크를 클립보드에 넣을 때(공개 링크 만들기·복사, 파일 링크 복사) 이 드라이브의 파일 번호 링크(/f/<id>)와
+  // 공개 공유 링크(/s/<token>)면 짧은 주소로 바꿔 넣는다. 짧은 주소는 서비스 기본(1년)이고 같은 주소는 같은 짧은 주소다.
+  // 짧은 주소 서비스가 없거나 답하지 않으면 긴 주소를 그대로 넣는다. 창구는 드라이브 주소 끝으로 고른다(CORS 가 그 도메인에만 열림).
+  var SHORT_API = [['aiuniv.me', 'https://s.aiuniv.me/api/short'], ['hdev.kr', 'https://s.hdev.kr/api/short']];
+  var SHORT_WAIT = 4000;
+  (function shortLinks() {
+    var host = location.hostname, api = null;
+    for (var i = 0; i < SHORT_API.length; i++) {
+      var d = SHORT_API[i][0];
+      if (host === d || host.slice(-d.length - 1) === '.' + d) { api = SHORT_API[i][1]; break; }
+    }
+    var clip = navigator.clipboard;
+    if (!api || !clip || !clip.writeText) return;
+    var writeText = clip.writeText.bind(clip), write = clip.write && clip.write.bind(clip);
+    var done = {};
+    function target(s) {
+      try {
+        var u = new URL(String(s).trim());
+        return u.origin === location.origin && /^\/(f|s)\/[^/]+\/?$/.test(u.pathname) ? u.href : null;
+      } catch (e) { return null; }
+    }
+    function token() {
+      var best = '';
+      [localStorage, sessionStorage].forEach(function (st) {
+        for (var k = 0; k < st.length; k++) {
+          try {
+            var v = JSON.parse(st.getItem(st.key(k)) || 'null');
+            if (v && typeof v.access_token === 'string') best = v.access_token;
+          } catch (e) {}
+        }
+      });
+      return best;
+    }
+    function shorten(long) {
+      if (done[long]) return Promise.resolve(done[long]);
+      var t = token();
+      if (!t) return Promise.resolve(long);
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = ctl && setTimeout(function () { ctl.abort(); }, SHORT_WAIT);
+      return fetch(api, {
+        method: 'POST', signal: ctl && ctl.signal,
+        headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target: long })
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var s = j && typeof j.link === 'string' && /^https:\/\//.test(j.link) ? j.link : null;
+          if (s) done[long] = s;
+          return s || long;
+        })
+        .catch(function () { return long; })
+        .then(function (v) { if (timer) clearTimeout(timer); return v; });
+    }
+    clip.writeText = function (text) {
+      var long = target(text);
+      if (!long) return writeText(text);
+      if (done[long]) return writeText(done[long]);
+      var p = shorten(long);
+      // Safari·Firefox 는 누른 순간에만 클립보드를 열어 준다. 내용을 나중에 채우는 ClipboardItem 으로 지금 자리를 잡는다.
+      if (write && window.ClipboardItem) {
+        try {
+          return write([new ClipboardItem({ 'text/plain': p.then(function (v) { return new Blob([v], { type: 'text/plain' }); }) })])
+            .catch(function () { return p.then(writeText); });
+        } catch (e) {}
+      }
+      return p.then(writeText);
+    };
+    // 웹 7.5.0 의 「링크 복사」는 writeText 가 아니라 write([ClipboardItem]) 로 넣는다. 글(text/plain)이 링크면
+    // 같은 자리에서 내용만 짧은 주소로 바꾼 ClipboardItem 을 넘긴다(text/html 이 같이 있으면 그 안의 주소도 바꾼다).
+    if (write && window.ClipboardItem) clip.write = function (items) {
+      try {
+        var it = items && items.length === 1 && items[0];
+        if (!it || it.types.indexOf('text/plain') < 0) return write(items);
+        var pair = it.getType('text/plain').then(function (b) { return b.text(); }).then(function (t) {
+          var long = target(t);
+          return long ? shorten(long).then(function (s) { return { from: t.trim(), to: s }; }) : { from: t, to: t };
+        });
+        var parts = {};
+        it.types.forEach(function (ty) {
+          if (ty === 'text/plain') parts[ty] = pair.then(function (p) { return new Blob([p.to], { type: ty }); });
+          else if (ty === 'text/html') parts[ty] = Promise.all([it.getType(ty).then(function (b) { return b.text(); }), pair])
+            .then(function (a) { return new Blob([a[1].from === a[1].to ? a[0] : a[0].split(a[1].from).join(a[1].to)], { type: ty }); });
+          else parts[ty] = it.getType(ty);
+        });
+        return write([new ClipboardItem(parts)]);
+      } catch (e) { return write(items); }
+    };
+  })();
+
   setInterval(function () { title(); announcer(); }, 500);
   // 위 막대가 생기는 순간 넣어야 가운데 검색 칸이 늦게 밀리지 않는다(0.5초 간격이면 한 번 움찔한다).
   dlLink();
