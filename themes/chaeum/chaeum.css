@@ -19,9 +19,9 @@
 .oc-app-floating-action-button:hover,
 #new-file-menu-btn:hover { filter: brightness(0.93); }
 
-/* 왼쪽 메뉴: 고른 줄은 흰 알약 + 왼쪽 파란 막대(앱과 같게) */
+/* 왼쪽 메뉴: 고른 줄은 흰 네모 + 왼쪽 파란 막대. 둥근 알약은 쓰지 않는다(사람 12-12 10:21 「둥근 모양 쓰지말고 네모 테두리로」) */
 #web-nav-sidebar .oc-sidebar-nav-item a,
-#web-nav-sidebar .oc-sidebar-nav-item button { border-radius: var(--chaeum-radius) !important; font-weight: 600; }
+#web-nav-sidebar .oc-sidebar-nav-item button { border-radius: 0 !important; font-weight: 600; }
 #web-nav-sidebar .oc-sidebar-nav-item .active,
 #web-nav-sidebar .oc-sidebar-nav-item a.router-link-active {
   background: var(--oc-role-surface) !important;
@@ -63,3 +63,25 @@ img[alt="OpenCloud emblem"] { display: none !important; }
 
 /* 휴대폰: 떠 있는 「+」 단추가 목록 맨 아래 ⋮ 를 가리지 않게 그 높이만큼 비워 둔다(11-23). */
 body:has([id^="mobile-app-floating-action-button"]) .files-view-wrapper { padding-bottom: 88px; }
+
+/* 표 글이 한 글자씩 세로로 꺾이지 않게(사람 12-12 09:48, 「상태」「태그」 머리가 「상/태」「태/그」로 두 줄).
+   웹 7.5.0 은 짧은 칸(상태·태그 등)의 폭을 내용에 맞춰 좁게 잡아 한글 머리가 글자마다 꺾인다. 머리와 이름 밖의 칸은 한 줄로 두고, 한글은 낱말 단위로만 꺾는다. */
+.oc-table { word-break: keep-all; }
+.oc-table thead th, .oc-table thead th * { white-space: nowrap !important; }
+.oc-table tbody td:not(.oc-table-data-cell-name) { white-space: nowrap; }
+
+/* 왼쪽 메뉴 접기·펴기(사람 12-12 09:55, ko-apply.js 가 위 막대 로고 앞에 단추를 넣고 html 에 chaeum-nav-closed 를 붙임).
+   접으면 메뉴가 그림만 남은 64px 띠가 된다. 웹이 메뉴 폭에 이미 걸어 둔 움직임(transition)으로 줄어든다. 메뉴가 없는 화면(휴대폰 폭·앱)에서는 단추를 그리지 않는다. */
+#oc-topbar button.chaeum-nav-toggle {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 36px; height: 36px; margin-left: -4px; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: var(--oc-role-on-surface-variant); cursor: pointer;
+}
+#oc-topbar button.chaeum-nav-toggle:hover { background: var(--oc-role-surface-container-highest, #e6e9ef); color: var(--oc-role-on-surface); }
+#oc-topbar button.chaeum-nav-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+html:not(:has(#web-nav-sidebar)) #oc-topbar button.chaeum-nav-toggle { display: none; }
+html.chaeum-nav-closed #web-nav-sidebar { min-width: 64px !important; max-width: 64px !important; }
+html.chaeum-nav-closed #web-nav-sidebar .oc-sidebar-nav-item-link { justify-content: center !important; }
+html.chaeum-nav-closed #web-nav-sidebar .oc-sidebar-nav-item-link .ml-4,
+html.chaeum-nav-closed #web-nav-sidebar .oc-app-floating-action-button > span:not(.oc-icon),
+html.chaeum-nav-closed #web-nav-sidebar div.pb-4.px-4.text-xs { display: none !important; }

@@ -55,6 +55,46 @@
     box.insertBefore(a, box.firstChild);
   }
 
+  // 왼쪽 메뉴 접기·펴기(사람 12-12 09:55 「아래 왼쪽 패널은 열고 닫을 수 있게」). 웹 7.5.0 에는 접는 단추가 없다.
+  // 위 막대 로고 앞에 줄 셋 단추를 두고, 누르면 메뉴가 그림만 남은 좁은 띠(64px)가 된다. 다시 누르면 편다.
+  // 고른 것은 localStorage 「chaeum-nav-closed」 에 남는다. 첫 화면이 펼쳤다 접히지 않게 mobile-view.js(<head>)도 같은 값을 먼저 본다.
+  var NAV_KEY = 'chaeum-nav-closed';
+  function navClosed() { try { return localStorage.getItem(NAV_KEY) === '1'; } catch (e) { return false; } }
+  function navToggle() {
+    var box = document.querySelector('#oc-topbar .oc-logo-wrapper');
+    var btn = box && box.querySelector('button.chaeum-nav-toggle');
+    if (box && !btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chaeum-nav-toggle';
+      btn.setAttribute('aria-controls', 'web-nav-sidebar');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+      btn.addEventListener('click', function () {
+        var closed = !navClosed();
+        try { localStorage.setItem(NAV_KEY, closed ? '1' : '0'); } catch (e) {}
+        navState();
+      });
+      box.insertBefore(btn, box.firstChild);
+    }
+    navState();
+  }
+  function navState() {
+    var closed = navClosed();
+    document.documentElement.classList.toggle('chaeum-nav-closed', closed);
+    var btn = document.querySelector('button.chaeum-nav-toggle');
+    if (btn && btn.getAttribute('aria-expanded') !== String(!closed)) {
+      btn.setAttribute('aria-expanded', String(!closed));
+      btn.title = closed ? '메뉴 펴기' : '메뉴 접기';
+      btn.setAttribute('aria-label', btn.title);
+    }
+    // 접었을 때 그림만 보이니 줄 이름을 풍선 도움말로 단다.
+    document.querySelectorAll('#web-nav-sidebar .oc-sidebar-nav-item-link, #web-nav-sidebar .oc-app-floating-action-button').forEach(function (a) {
+      var label = a.querySelector('.ml-4') || a.querySelector('span:not(.oc-icon)');
+      var t = closed && label ? label.textContent.trim() : '';
+      if ((a.getAttribute('title') || '') !== t) { if (t) a.setAttribute('title', t); else a.removeAttribute('title'); }
+    });
+  }
+
   // 앱 이름(Text Editor, PDF Viewer, Epub Reader 등)이 번역 전 글로 탭 제목과 화면 읽기 알림에 박혀 들어온다.
   // 우리 번역에 있으면 그것으로, 없으면 앱이 가진 한국어 번역으로 바꾼다. 딱 맞는 글 조각만 바꾼다(파일 이름은 그대로).
   function ko(s) {
@@ -202,7 +242,8 @@
   setInterval(function () { title(); announcer(); }, 500);
   // 위 막대가 생기는 순간 넣어야 가운데 검색 칸이 늦게 밀리지 않는다(0.5초 간격이면 한 번 움찔한다).
   dlLink();
-  new MutationObserver(dlLink).observe(document.documentElement, { childList: true, subtree: true });
+  navToggle();
+  new MutationObserver(function () { dlLink(); navToggle(); }).observe(document.documentElement, { childList: true, subtree: true });
 
   fetch(url, { credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : null; })
