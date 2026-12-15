@@ -50,7 +50,7 @@
     a.href = DL_WIN;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.title = 'Windows 용 채움드라이브 (Microsoft Store)';
+    a.title = 'Windows 용 한채움드라이브 (Microsoft Store)';
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M12 16.5v3.5M8 20h8"/></svg><span>PC 앱 받기</span>';
     box.insertBefore(a, box.firstChild);
   }
@@ -105,7 +105,7 @@
     }
     return typeof v === 'string' && v !== s ? v : null;
   }
-  // 탭 제목: 「… - Text Editor - 채움드라이브」 의 가운데 앱 이름
+  // 탭 제목: 「… - Text Editor - 한채움드라이브」 의 가운데 앱 이름
   function title() {
     var parts = document.title.split(' - ');
     if (parts.length < 3) return;

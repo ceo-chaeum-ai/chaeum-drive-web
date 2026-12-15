@@ -1,4 +1,4 @@
-/* 채움드라이브 웹 겉모양. (주)채움AI 2026-11-18. theme.json 의 색 역할 위에 글꼴·단추·둥글기만 덧붙인다. */
+/* 한채움드라이브 웹 겉모양. (주)채움AI 2026-11-18. theme.json 의 색 역할 위에 글꼴·단추·둥글기만 덧붙인다. */
 @font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url("fonts/Pretendard-Regular.subset.woff2") format("woff2"); }
 @font-face { font-family: "Pretendard"; font-weight: 500; font-display: swap; src: url("fonts/Pretendard-Medium.subset.woff2") format("woff2"); }
 @font-face { font-family: "Pretendard"; font-weight: 600; font-display: swap; src: url("fonts/Pretendard-SemiBold.subset.woff2") format("woff2"); }
@@ -85,3 +85,6 @@ html.chaeum-nav-closed #web-nav-sidebar .oc-sidebar-nav-item-link { justify-cont
 html.chaeum-nav-closed #web-nav-sidebar .oc-sidebar-nav-item-link .ml-4,
 html.chaeum-nav-closed #web-nav-sidebar .oc-app-floating-action-button > span:not(.oc-icon),
 html.chaeum-nav-closed #web-nav-sidebar div.pb-4.px-4.text-xs { display: none !important; }
+
+/* 위 막대 로고: 좁은 폭에서 가로로 눌리지 않게 제 비율을 지킨다(이름이 길어진 12-15). */
+#oc-topbar picture > img { object-fit: contain; object-position: left center; }

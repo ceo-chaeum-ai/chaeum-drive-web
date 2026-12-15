@@ -1,6 +1,6 @@
-# 채움드라이브 웹 (Chaeum Drive Web)
+# 한채움드라이브 웹 (Chaeum Drive Web)
 
-채움드라이브 웹 화면은 OpenCloud Web(https://github.com/opencloud-eu/web, GNU Affero General Public License 3.0)을 바꾸지 않고 그대로 쓰고, 그 위에 설정으로 얹는 테마·한국어 번역·확장을 더한 것입니다. 이 저장소는 ChaeumAI Inc.가 더한 부분의 소스이며 AGPL-3.0으로 공개합니다(LICENSE).
+한채움드라이브 웹 화면은 OpenCloud Web(https://github.com/opencloud-eu/web, GNU Affero General Public License 3.0)을 바꾸지 않고 그대로 쓰고, 그 위에 설정으로 얹는 테마·한국어 번역·확장을 더한 것입니다. 이 저장소는 ChaeumAI Inc.가 더한 부분의 소스이며 AGPL-3.0으로 공개합니다(LICENSE).
 
 The Chaeum Drive web interface runs the unmodified OpenCloud Web shipped with OpenCloud 7.5.0 (AGPL-3.0) and adds the theme, Korean translations and extensions in this repository through the web configuration. Our additions are published here under the AGPL-3.0.
 
@@ -22,4 +22,4 @@ The Chaeum Drive web interface runs the unmodified OpenCloud Web shipped with Op
 
 ## 이름과 로고
 
-「채움드라이브」, 「채움AI」 이름과 로고 그림(themes/chaeum/assets/, core/ 의 그림)은 ChaeumAI Inc.의 상표이며 위 라이선스가 상표 사용권을 주지는 않습니다. 이 저장소로 다른 서비스를 만들 때는 이름과 로고를 바꿔 주십시오. OpenCloud 는 OpenCloud GmbH 의 이름입니다.
+「한채움드라이브」 이름과 로고 그림(themes/chaeum/assets/, core/ 의 그림)은 ChaeumAI Inc.의 상표이며 위 라이선스가 상표 사용권을 주지는 않습니다. 이 저장소로 다른 서비스를 만들 때는 이름과 로고를 바꿔 주십시오. OpenCloud 는 OpenCloud GmbH 의 이름입니다.
